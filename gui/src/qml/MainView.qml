@@ -76,6 +76,17 @@ Pane {
             right: parent.right
         }
         height: 80
+        Material.background: "#111827"
+
+        Rectangle {
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+            }
+            height: 1
+            color: "#1F2B42"
+        }
 
         RowLayout {
             anchors {
@@ -101,7 +112,7 @@ Pane {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 350
                 flat: true
-                text: "Create Steam Shortcut"
+                text: qsTr("Create Steam Shortcut")
                 focusPolicy: Qt.NoFocus
                 onClicked: root.showSteamShortcutDialog(false)
                 Material.roundedScale: Material.SmallScale
@@ -123,7 +134,7 @@ Pane {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 400
                 flat: true
-                text: "Refresh PSN Hosts"
+                text: qsTr("Refresh PSN Hosts")
                 icon.source: "qrc:/icons/r1.svg"
                 focusPolicy: Qt.NoFocus
                 onClicked: Chiaki.refreshPsnToken();
@@ -144,7 +155,7 @@ Pane {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 300
                 flat: true
-                text: "Add Manual Host"
+                text: qsTr("Add Manual Host")
                 focusPolicy: Qt.NoFocus
                 onClicked: root.showManualHostDialog()
                 Material.roundedScale: Material.SmallScale
@@ -184,8 +195,12 @@ Pane {
             left: parent.left
             right: parent.right
             bottom: parent.bottom
+            topMargin: 16
+            leftMargin: 24
+            rightMargin: 24
             bottomMargin: 50
         }
+        spacing: 12
         clip: true
         model: Chiaki.hosts
         onCountChanged: {
@@ -212,6 +227,13 @@ Pane {
             height: modelData.display ? 180 : 0
             highlighted: ListView.isCurrentItem
             onClicked: connectToHost()
+
+            background: Rectangle {
+                radius: 12
+                color: delegate.highlighted ? "#1B2A44" : "#141C2B"
+                border.color: delegate.highlighted ? "#1E88FF" : "#24324D"
+                border.width: delegate.highlighted ? 2 : 1
+            }
 
             function connectToHost() {
                 if(modelData.discovered)

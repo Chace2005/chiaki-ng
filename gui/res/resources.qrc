@@ -30,4 +30,7 @@
     <file alias="FSRCNNX_x2_8-0-4-1.glsl">shaders/FSRCNNX_x2_8-0-4-1.glsl</file>
     <file alias="FSRCNNX_x2_16-0-4-1.glsl">shaders/FSRCNNX_x2_16-0-4-1.glsl</file>
   </qresource>
+  <qresource prefix="/translations">
+    <file alias="chiaki_es.qm">translations/chiaki_es.qm</file>
+  </qresource>
 </RCC>
