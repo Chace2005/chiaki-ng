@@ -1,0 +1,56 @@
+name: Publish Release from Runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.10.1-es.1)"
+        required: true
+        default: "v1.10.1-es.1"
+      win_run_id:
+        description: "Windows MSYS2 run ID"
+        required: true
+      flatpak_run_id:
+        description: "Flatpak x64 run ID"
+        required: true
+      android_run_id:
+        description: "Android APK run ID"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts and upload to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist/win dist/flatpak dist/android
+          gh run download "${{ inputs.win_run_id }}" --repo "${{ github.repository }}" --dir dist/win
+          gh run download "${{ inputs.flatpak_run_id }}" --repo "${{ github.repository }}" --name chiaki-ng-x64.flatpak --dir dist/flatpak
+          gh run download "${{ inputs.android_run_id }}" --repo "${{ github.repository }}" --dir dist/android
+
+          WIN_EXE=$(find dist/win -name '*.exe' | head -n1)
+          WIN_ZIP=$(find dist/win -name '*.zip' | head -n1)
+          FLATPAK=$(find dist/flatpak -name '*.flatpak' | head -n1)
+          APK=$(find dist/android -name '*.apk' | head -n1)
+
+          cp "$WIN_EXE" "chiaki-ng-${{ inputs.tag }}-windows-x64-installer.exe"
+          cp "$WIN_ZIP" "chiaki-ng-${{ inputs.tag }}-windows-x64-portable.zip"
+          cp "$FLATPAK" "chiaki-ng-${{ inputs.tag }}-bazzite-x64.flatpak"
+          cp "$APK" "chiaki-ng-${{ inputs.tag }}-android.apk"
+
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+              --title "chiaki-ng ${{ inputs.tag }} (Español + Tema PS Remote Play)" \
+              --notes "Compilación personal con tema oscuro estilo PS Remote Play y español para Windows, Bazzite (Flatpak) y Android."
+
+          gh release upload "${{ inputs.tag }}" --repo "${{ github.repository }}" --clobber \
+            "chiaki-ng-${{ inputs.tag }}-windows-x64-installer.exe" \
+            "chiaki-ng-${{ inputs.tag }}-windows-x64-portable.zip" \
+            "chiaki-ng-${{ inputs.tag }}-bazzite-x64.flatpak" \
+            "chiaki-ng-${{ inputs.tag }}-android.apk"
