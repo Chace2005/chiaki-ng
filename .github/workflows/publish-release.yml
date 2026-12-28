@@ -34,10 +34,10 @@ jobs:
           gh run download "${{ inputs.flatpak_run_id }}" --repo "${{ github.repository }}" --name chiaki-ng-x64.flatpak --dir dist/flatpak
           gh run download "${{ inputs.android_run_id }}" --repo "${{ github.repository }}" --dir dist/android
 
-          WIN_EXE=$(find dist/win -name '*.exe' | head -n1)
-          WIN_ZIP=$(find dist/win -name '*.zip' | head -n1)
-          FLATPAK=$(find dist/flatpak -name '*.flatpak' | head -n1)
-          APK=$(find dist/android -name '*.apk' | head -n1)
+          WIN_EXE=$(find dist/win -type f -name '*.exe' | head -n1)
+          WIN_ZIP=$(find dist/win -type f -name '*.zip' | head -n1)
+          FLATPAK=$(find dist/flatpak -type f -name '*.flatpak' | head -n1)
+          APK=$(find dist/android -type f -name '*.apk' | head -n1)
 
           cp "$WIN_EXE" "chiaki-ng-${{ inputs.tag }}-windows-x64-installer.exe"
           cp "$WIN_ZIP" "chiaki-ng-${{ inputs.tag }}-windows-x64-portable.zip"
